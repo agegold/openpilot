@@ -100,7 +100,7 @@ void Sidebar::updateState(const UIState &s) {
   if (last_ping == 0) {
     connectStatus = ItemStatus{"네트워크\n연결안됨", warning_color};
   } else {
-    connectStatus = nanos_since_boot() - last_ping < 80e9 ? ItemStatus{"NETWORK\nONLINE", good_color} : ItemStatus{"NETWORK\nERROR", danger_color};
+    connectStatus = nanos_since_boot() - last_ping < 80e9 ? ItemStatus{"네트워크\n연결됨", good_color} : ItemStatus{"NETWORK\nERROR", danger_color};
   }
   setProperty("connectStatus", QVariant::fromValue(connectStatus));
 
