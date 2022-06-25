@@ -343,113 +343,17 @@ SoftwarePanel::SoftwarePanel(QWidget* parent) : ListWidget(parent) {
   }
 
   addItem(new GitHash());
-  addItem(new GitPullOnBootToggle());
+ // addItem(new GitPullOnBootToggle());
 
-  // preset1 buttons
-  QHBoxLayout *presetone_layout = new QHBoxLayout();
-  presetone_layout->setSpacing(50);
+  addItem(new CPresetWidget());
 
-  QPushButton *presetoneload_btn = new QPushButton("프리셋1 불러오기");
-  presetoneload_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
-  presetone_layout->addWidget(presetoneload_btn);
-  QObject::connect(presetoneload_btn, &QPushButton::clicked, [=]() {
-    if (ConfirmationDialog::confirm("프리셋1을 불러올까요?", this)) {
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/load_preset1.sh");
-    }
-  });
+  addItem(new CGitGroup());
 
-  QPushButton *presetonesave_btn = new QPushButton("프리셋1 저장하기");
-  presetonesave_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
-  presetone_layout->addWidget(presetonesave_btn);
-  QObject::connect(presetonesave_btn, &QPushButton::clicked, [=]() {
-    if (ConfirmationDialog::confirm("프리셋1을 저장할까요?", this)) {
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/save_preset1.sh");
-    }
-  });
 
-  // preset2 buttons
-  QHBoxLayout *presettwo_layout = new QHBoxLayout();
-  presettwo_layout->setSpacing(50);
 
-  QPushButton *presettwoload_btn = new QPushButton("프리셋2 불러오기");
-  presettwoload_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
-  presettwo_layout->addWidget(presettwoload_btn);
-  QObject::connect(presettwoload_btn, &QPushButton::clicked, [=]() {
-    if (ConfirmationDialog::confirm("프리셋2을 불러올까요?", this)) {
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/load_preset2.sh");
-    }
-  });
 
-  QPushButton *presettwosave_btn = new QPushButton("프리셋2 저장하기");
-  presettwosave_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
-  presettwo_layout->addWidget(presettwosave_btn);
-  QObject::connect(presettwosave_btn, &QPushButton::clicked, [=]() {
-    if (ConfirmationDialog::confirm("프리셋2을 저장할까요?", this)) {
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/save_preset2.sh");
-    }
-  });
+  addItem(new CUtilWidget(this));
 
-  auto paraminit_btn = new ButtonControl("파라미터 초기화", "초기화");
-  QObject::connect(paraminit_btn, &ButtonControl::clicked, [=]() {
-    if (ConfirmationDialog::confirm("파라미터를 초기화 합니다. 이온 메뉴의 각종 변경값들이 최초 설정된 값으로 바뀝니다. 진행하시겠습니까?", this)){
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/init_param.sh");
-    }
-  });
-
-  addItem(presetone_layout);
-  addItem(presettwo_layout);
-
-  addItem(paraminit_btn);
-
-  const char* git_reset = "/data/openpilot/selfdrive/assets/addon/script/git_reset.sh ''";
-  auto gitresetbtn = new ButtonControl("Git Reset", "실행");
-  QObject::connect(gitresetbtn, &ButtonControl::clicked, [=]() {
-    if (ConfirmationDialog::confirm("로컬변경사항을 강제 초기화 후 리모트Git의 최신 커밋내역을 적용합니다. 진행하시겠습니까?", this)){
-      std::system(git_reset);
-    }
-  });
-  addItem(gitresetbtn);
-
-  const char* gitpull_cancel = "/data/openpilot/selfdrive/assets/addon/script/gitpull_cancel.sh ''";
-  auto gitpullcanceltbtn = new ButtonControl("Git Pull 취소", "실행");
-  QObject::connect(gitpullcanceltbtn, &ButtonControl::clicked, [=]() {
-    std::system(gitpull_cancel);
-    GitPullCancel::confirm(this);
-  });
-  addItem(gitpullcanceltbtn);
-
-  const char* panda_flashing = "/data/openpilot/selfdrive/assets/addon/script/panda_flashing.sh ''";
-  auto pandaflashingtbtn = new ButtonControl("판다 플래싱", "실행");
-  QObject::connect(pandaflashingtbtn, &ButtonControl::clicked, [=]() {
-    if (ConfirmationDialog::confirm("Panda's green LED blinks quickly during panda flashing. Never turn off or disconnect the device arbitrarily. Do you want to proceed?", this)) {
-      std::system(panda_flashing);
-    }
-  });
-
-  addItem(pandaflashingtbtn);
-  addItem(new SwitchOpenpilot()); // opkr
-  addItem(new BranchSelectCombo()); // opkr
-
-  const char* open_settings = "am start -a android.intent.action.MAIN -n com.android.settings/.Settings";
-  auto open_settings_btn = new ButtonControl("안드로이드 설정", "실행");
-  QObject::connect(open_settings_btn, &ButtonControl::clicked, [=]() {
-    emit closeSettings();
-    std::system(open_settings);
-  });
-  addItem(open_settings_btn);
-  const char* softkey = "am start com.gmd.hidesoftkeys/com.gmd.hidesoftkeys.MainActivity";
-  auto softkey_btn = new ButtonControl("소프트키 실행/설정", "실행");
-  QObject::connect(softkey_btn, &ButtonControl::clicked, [=]() {
-    emit closeSettings();
-    std::system(softkey);
-  });
-  addItem(softkey_btn);
-  auto mixplorer_btn = new ButtonControl("Mixplorer 실행", "실행");
-  QObject::connect(mixplorer_btn, &ButtonControl::clicked, [=]() {
-	  emit closeSettings();
-    std::system("/data/openpilot/selfdrive/assets/addon/script/run_mixplorer.sh");
-  });
-  addItem(mixplorer_btn);
   addItem(uninstallBtn);
   fs_watch = new QFileSystemWatcher(this);
   QObject::connect(fs_watch, &QFileSystemWatcher::fileChanged, [=](const QString path) {
