@@ -128,6 +128,9 @@ class CarInterface(CarInterfaceBase):
     elif candidate == CAR.SANTAFE_TM:
       ret.mass = 1694. + STD_CARGO_KG
       ret.wheelbase = 2.765
+    elif candidate == CAR.SANTAFE_TM_2022:
+      ret.mass = 1694. + STD_CARGO_KG
+      ret.wheelbase = 2.765
     elif candidate == CAR.SANTAFE_HEV_TM:
       ret.mass = 1907. + STD_CARGO_KG
       ret.wheelbase = 2.765
@@ -162,6 +165,9 @@ class CarInterface(CarInterfaceBase):
       ret.mass = 1380. + STD_CARGO_KG
       ret.wheelbase = 2.65
     elif candidate == CAR.KONA_OS:
+      ret.mass = 1325. + STD_CARGO_KG
+      ret.wheelbase = 2.6
+    elif candidate == CAR.KONA_N_OS:
       ret.mass = 1325. + STD_CARGO_KG
       ret.wheelbase = 2.6
     elif candidate == CAR.KONA_HEV_OS:
@@ -211,6 +217,9 @@ class CarInterface(CarInterfaceBase):
       ret.wheelbase = 2.805
       ret.mass = 1600. + STD_CARGO_KG
     elif candidate == CAR.K5_DL3:
+      ret.wheelbase = 2.85
+      ret.mass = 1450. + STD_CARGO_KG
+    elif candidate == CAR.K5_HEV_DL3:
       ret.wheelbase = 2.85
       ret.mass = 1450. + STD_CARGO_KG
     elif candidate == CAR.STINGER_CK:
