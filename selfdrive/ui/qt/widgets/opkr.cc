@@ -1,5 +1,3 @@
-#include "selfdrive/ui/qt/widgets/opkr.h"
-
 #include <algorithm>
 #include <iterator>
 
@@ -12,12 +10,342 @@
 #include <QAction>
 #include <QMenu>
 #include <QDateTime>
+#include <QVBoxLayout>
 
 #include "selfdrive/common/params.h"
+
 #include "selfdrive/ui/qt/api.h"
+#include "selfdrive/ui/qt/offroad/settings.h"
 #include "selfdrive/ui/qt/widgets/input.h"
 
-#include "selfdrive/ui/ui.h"
+#include "selfdrive/ui/qt/widgets/opkr.h"
+
+
+CLateralControlGroup::CLateralControlGroup() : CGroupWidget( "Lateral Control(Reboot)" ) 
+{
+  QString str_param = "LateralControlMethod";
+
+  auto str = QString::fromStdString( params.get( str_param.toStdString() ) );
+  int value = str.toInt();
+  m_nMethod = value;     
+
+
+  // label
+  method_label = new QPushButton("method"); // .setAlignment(Qt::AlignVCenter|Qt::AlignHCenter);
+  method_label->setStyleSheet(R"(
+    padding: 0;
+    border-radius: 50px;
+    font-size: 35px;
+    font-weight: 500;
+    color: #E4E4E4;
+    background-color: #00A12E;
+  )");
+  method_label->setFixedSize( 500, 100);
+  hlayout->addWidget(method_label);
+  connect(method_label, &QPushButton::clicked, [=]() {
+    m_nMethod += 1;
+    if( m_nMethod >= LAT_ALL )
+      m_nMethod = 0;
+
+    QString values = QString::number(m_nMethod);
+    params.put( str_param.toStdString(), values.toStdString());      
+    refresh();
+  });
+
+  main_layout->addLayout(hlayout);
+
+  FramePID( CreateBoxLayout(LAT_PID) );
+  FrameINDI( CreateBoxLayout(LAT_INDI) );
+  FrameLQR( CreateBoxLayout(LAT_LQR) );
+  FrameTORQUE( CreateBoxLayout(LAT_TOROUE));
+  FrameMULTI( CreateBoxLayout(LAT_MULTI) );
+
+  refresh();
+}
+
+void  CLateralControlGroup::FramePID(QVBoxLayout *layout)
+{
+  // QVBoxLayout *pBoxLayout = CreateBoxLayout(LAT_PID);
+
+    layout->addWidget(new PidKp());
+    layout->addWidget(new PidKi());
+    layout->addWidget(new PidKd());
+    layout->addWidget(new PidKf());
+}
+
+
+void  CLateralControlGroup::FrameINDI(QVBoxLayout *layout)
+{
+ //  QVBoxLayout *pBoxLayout = CreateBoxLayout(LAT_INDI);
+   
+    layout->addWidget(new InnerLoopGain());
+    layout->addWidget(new OuterLoopGain());
+    layout->addWidget(new TimeConstant());
+    layout->addWidget(new ActuatorEffectiveness());
+}
+
+void  CLateralControlGroup::FrameLQR(QVBoxLayout *layout)
+{
+ //  QVBoxLayout *layout = CreateBoxLayout(LAT_LQR);
+   
+    layout->addWidget(new Scale());
+    layout->addWidget(new LqrKi());
+    layout->addWidget(new DcGain());
+}
+
+
+void  CLateralControlGroup::FrameTORQUE(QVBoxLayout *layout)
+{
+  // QVBoxLayout *layout = CreateBoxLayout(LAT_TOROUE);
+   
+    layout->addWidget(new TorqueMaxLatAccel());
+    layout->addWidget(new TorqueKp());
+    layout->addWidget(new TorqueKf());
+    layout->addWidget(new TorqueKi());
+    layout->addWidget(new TorqueFriction());
+    layout->addWidget(new TorqueUseAngle());
+    layout->addWidget(new TorqueAngDeadZone());
+}
+
+
+
+void  CLateralControlGroup::FrameMULTI(QVBoxLayout *layout)
+{
+  // QVBoxLayout *layout = CreateBoxLayout(LAT_MULTI);
+    layout->addWidget(new MultipleLatSelect());
+    layout->addWidget(new MultipleLateralSpeed());
+    layout->addWidget(new MultipleLateralAngle());
+
+    layout->addWidget(new AbstractControl("[3.TORQUE]","torque","../assets/offroad/icon_shell.png"));
+    FrameTORQUE( layout );
+    layout->addWidget(new AbstractControl("[2.LQR]","lqr","../assets/offroad/icon_shell.png"));
+    FrameLQR( layout );
+    layout->addWidget(new AbstractControl("[1.INDI]","indi","../assets/offroad/icon_shell.png"));
+    FrameINDI( layout );
+    layout->addWidget(new AbstractControl("[0.PID]","pid","../assets/offroad/icon_shell.png"));
+    FramePID( layout );
+}
+
+
+void CLateralControlGroup::refresh( int nID )
+{
+  CGroupWidget::refresh( m_nMethod );
+ 
+
+  QString  str;
+  switch( m_nMethod )
+  {
+    case LAT_PID : str = "0.PID"; break;
+    case LAT_INDI : str = "1.INDI";  break;
+    case LAT_LQR : str = "2.LQR";  break;
+    case LAT_TOROUE : str = "3.TORQUE";  break;
+    case LAT_MULTI : str = "4.MULTI";  break;
+  }
+
+  method_label->setText( str ); 
+}
+
+
+CLongControlGroup::CLongControlGroup() : CGroupWidget( "Long Control" ) 
+{
+   QVBoxLayout *pBoxLayout = CreateBoxLayout();
+
+  //pBoxLayout->addWidget(new LabelControl("〓〓〓〓〓〓〓【 LONGCONTROL 】〓〓〓〓〓〓〓", ""));
+  pBoxLayout->addWidget(new CustomTRToggle());
+  pBoxLayout->addWidget(new CruiseGapTR());
+  pBoxLayout->addWidget(new DynamicTRGap());
+  pBoxLayout->addWidget(new DynamicTRUD());
+  pBoxLayout->addWidget(new DynamicTRBySpeed());
+  pBoxLayout->addWidget(new RadarLongHelperOption());
+  pBoxLayout->addWidget(new StoppingDistAdjToggle());
+  pBoxLayout->addWidget(new StoppingDist());
+  pBoxLayout->addWidget(new E2ELongToggle());
+  pBoxLayout->addWidget(new StopAtStopSignToggle());
+  pBoxLayout->addWidget(new StockDecelonCamToggle());
+  //pBoxLayout->addWidget(new RadarDisableToggle());
+  //pBoxLayout->addWidget(new UseRadarTrackToggle());
+}
+
+
+CPandaGroup::CPandaGroup() : CGroupWidget( "Panda Values" ) 
+{
+   QVBoxLayout *pBoxLayout = CreateBoxLayout();
+
+  pBoxLayout->addWidget(new MaxSteer());
+  pBoxLayout->addWidget(new MaxRTDelta());
+  pBoxLayout->addWidget(new MaxRateUp());
+  pBoxLayout->addWidget(new MaxRateDown());
+
+
+  const char* p_edit_go = "/data/openpilot/selfdrive/assets/addon/script/p_edit.sh ''";
+  auto peditbtn = new ButtonControl("Change Panda Values", "RUN");
+  QObject::connect(peditbtn, &ButtonControl::clicked, [=]() {
+    if (ConfirmationDialog::confirm("Apply the changed panda value. Do you want to proceed? It automatically reboots.", this)){
+      std::system(p_edit_go);
+    }
+  });
+  pBoxLayout->addWidget(peditbtn);
+}  
+
+
+CGitGroup::CGitGroup(void *p) : CGroupWidget( "Git Branch Change" ) 
+{
+   QVBoxLayout *pBoxLayout = CreateBoxLayout();
+
+
+
+  const char* git_reset = "/data/openpilot/selfdrive/assets/addon/script/git_reset.sh ''";
+  auto gitresetbtn = new ButtonControl("Git Reset", "RUN");
+  QObject::connect(gitresetbtn, &ButtonControl::clicked, [=]() {
+    if (ConfirmationDialog::confirm("Apply the latest commitment details of Remote Git after forced initialization of local changes. Do you want to proceed?", this)){
+      std::system(git_reset);
+    }
+  });
+
+
+  const char* gitpull_cancel = "/data/openpilot/selfdrive/assets/addon/script/gitpull_cancel.sh ''";
+  auto gitpullcanceltbtn = new ButtonControl("GitPull Restore", "RUN");
+  QObject::connect(gitpullcanceltbtn, &ButtonControl::clicked, [=]() {
+    std::system(gitpull_cancel);
+    GitPullCancel::confirm(this);
+  });
+
+
+
+
+  pBoxLayout->addWidget( new GitPullOnBootToggle() );
+
+
+  pBoxLayout->addWidget( new SwitchOpenpilot() ); // opkr
+  pBoxLayout->addWidget( new BranchSelectCombo() ); // opkr
+
+  pBoxLayout->addWidget( gitresetbtn );
+  pBoxLayout->addWidget( gitpullcanceltbtn );  
+}
+
+CUtilWidget::CUtilWidget( void *p ) : CGroupWidget( "Util Program" ) 
+{
+   QVBoxLayout *pBoxLayout = CreateBoxLayout();
+
+   SoftwarePanel *parent = (SoftwarePanel*)p;
+
+  const char* panda_flashing = "/data/openpilot/selfdrive/assets/addon/script/panda_flashing.sh ''";
+  auto pandaflashingtbtn = new ButtonControl("Panda Flashing", "RUN");
+  QObject::connect(pandaflashingtbtn, &ButtonControl::clicked, [=]() {
+    if (ConfirmationDialog::confirm("Panda's green LED blinks quickly during panda flashing. Never turn off or disconnect the device arbitrarily. Do you want to proceed?", this)) {
+      std::system(panda_flashing);
+    }
+  });
+
+
+  const char* open_settings = "am start -a android.intent.action.MAIN -n com.android.settings/.Settings";
+  auto open_settings_btn = new ButtonControl("Open Android Settings", "RUN");
+  QObject::connect(open_settings_btn, &ButtonControl::clicked, [=]() {
+    emit parent->closeSettings();
+    std::system(open_settings);
+  });
+
+  const char* softkey = "am start com.gmd.hidesoftkeys/com.gmd.hidesoftkeys.MainActivity";
+  auto softkey_btn = new ButtonControl("SoftKey RUN/SET", "RUN");
+  QObject::connect(softkey_btn, &ButtonControl::clicked, [=]() {
+    emit parent->closeSettings();
+    std::system(softkey);
+  });
+
+  auto mixplorer_btn = new ButtonControl("RUN Mixplorer", "RUN");
+  QObject::connect(mixplorer_btn, &ButtonControl::clicked, [=]() {
+	  emit parent->closeSettings();
+    std::system("/data/openpilot/selfdrive/assets/addon/script/run_mixplorer.sh");
+  });
+
+  
+  pBoxLayout->addWidget( pandaflashingtbtn );
+  pBoxLayout->addWidget( open_settings_btn );
+  pBoxLayout->addWidget( softkey_btn );
+  pBoxLayout->addWidget( mixplorer_btn );  
+}
+
+CPresetWidget::CPresetWidget() : CGroupWidget( "Parameter Preset" ) 
+{
+  QVBoxLayout *pBoxLayout = CreateBoxLayout();
+/*
+  MenuControl *pMenu1 = new MenuControl( 
+    "OpkrMaxSteeringAngle",
+    "Driver to Steer Angle",
+    "mprove the edge between the driver and the openpilot.",
+    "../assets/offroad/icon_shell.png"    
+    );
+  pMenu1->SetControl( 10, 180, 5 );
+  m_pBoxLayout->addWidget( pMenu1 );
+*/
+  // preset1 buttons
+  QHBoxLayout *presetone_layout = new QHBoxLayout();
+  presetone_layout->setSpacing(50);
+
+  QPushButton *presetoneload_btn = new QPushButton("Load Preset1");
+  presetoneload_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
+  presetone_layout->addWidget(presetoneload_btn);
+  QObject::connect(presetoneload_btn, &QPushButton::clicked, [=]() {
+    if (ConfirmationDialog::confirm("Do you want to load Preset1?", this)) {
+      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/load_preset1.sh");
+    }
+  });
+
+  QPushButton *presetonesave_btn = new QPushButton("Save Preset1");
+  presetonesave_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
+  presetone_layout->addWidget(presetonesave_btn);
+  QObject::connect(presetonesave_btn, &QPushButton::clicked, [=]() {
+    if (ConfirmationDialog::confirm("Do you want to save Preset1?", this)) {
+      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/save_preset1.sh");
+    }
+  });
+
+  // preset2 buttons
+  QHBoxLayout *presettwo_layout = new QHBoxLayout();
+  presettwo_layout->setSpacing(50);
+
+  QPushButton *presettwoload_btn = new QPushButton("Load Preset2");
+  presettwoload_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
+  presettwo_layout->addWidget(presettwoload_btn);
+  QObject::connect(presettwoload_btn, &QPushButton::clicked, [=]() {
+    if (ConfirmationDialog::confirm("Do you want to load Preset2?", this)) {
+      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/load_preset2.sh");
+    }
+  });
+
+  QPushButton *presettwosave_btn = new QPushButton("Save Preset2");
+  presettwosave_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
+  presettwo_layout->addWidget(presettwosave_btn);
+  QObject::connect(presettwosave_btn, &QPushButton::clicked, [=]() {
+    if (ConfirmationDialog::confirm("Do you want to save Preset2?", this)) {
+      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/save_preset2.sh");
+    }
+  });
+
+  auto paraminit_btn = new ButtonControl("Parameters Init", "RUN");
+  QObject::connect(paraminit_btn, &ButtonControl::clicked, [=]() {
+    if (ConfirmationDialog::confirm("Initialize parameters. Changes in the EON menu are changed to the initial set value. Do you want to proceed?", this)){
+      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/init_param.sh");
+    }
+  });
+
+  pBoxLayout->addLayout( presetone_layout );
+  pBoxLayout->addLayout( presettwo_layout );
+  pBoxLayout->addWidget( paraminit_btn );
+
+
+  main_layout->addStretch();
+  refresh();
+}
+
+void CPresetWidget::refresh( int nID )
+{
+  CGroupWidget::refresh( nID );
+
+  
+}
+
+
 
 SwitchOpenpilot::SwitchOpenpilot() : ButtonControl("Change Repo/Branch", "", "Change to another open pilot code. You can change it by entering ID/repository/branch.") {
   QObject::connect(this, &ButtonControl::clicked, [=]() {
@@ -308,7 +636,7 @@ CarSelectCombo::CarSelectCombo() : AbstractControl("", "", "")
 
   //combobox.view()->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
-  hlayout->addWidget(&combobox);
+  hlayout->addWidget(&combobox, Qt::AlignLeft);
   hlayout->addWidget(&btn, Qt::AlignRight);
 
   QObject::connect(&combobox, static_cast<void(QComboBox::*)(int)>(&QComboBox::activated), [=](int index)
@@ -360,7 +688,7 @@ BranchSelectCombo::BranchSelectCombo() : AbstractControl("", "", "")
     height: 120px;
   )");
 
-  combobox.setFixedWidth(1055);
+  combobox.setFixedWidth(930);
 
   btn.setStyleSheet(R"(
     padding: 0;
@@ -378,7 +706,7 @@ BranchSelectCombo::BranchSelectCombo() : AbstractControl("", "", "")
     refresh();
   });
 
-  hlayout->addWidget(&combobox);
+  hlayout->addWidget(&combobox, Qt::AlignLeft);
   hlayout->addWidget(&btn, Qt::AlignRight);
 
   QObject::connect(&combobox, static_cast<void(QComboBox::*)(int)>(&QComboBox::activated), [=](int index)
@@ -504,7 +832,7 @@ TimeZoneSelectCombo::TimeZoneSelectCombo() : AbstractControl("", "", "")
 
   //combobox.view()->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
-  hlayout->addWidget(&combobox);
+  hlayout->addWidget(&combobox, Qt::AlignLeft);
   hlayout->addWidget(&btn, Qt::AlignRight);
 
   QObject::connect(&combobox, static_cast<void(QComboBox::*)(int)>(&QComboBox::activated), [=](int index)
