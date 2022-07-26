@@ -343,113 +343,17 @@ SoftwarePanel::SoftwarePanel(QWidget* parent) : ListWidget(parent) {
   }
 
   addItem(new GitHash());
-  addItem(new GitPullOnBootToggle());
+ // addItem(new GitPullOnBootToggle());
 
-  // preset1 buttons
-  QHBoxLayout *presetone_layout = new QHBoxLayout();
-  presetone_layout->setSpacing(50);
+  addItem(new CPresetWidget());
 
-  QPushButton *presetoneload_btn = new QPushButton("프리셋1 불러오기");
-  presetoneload_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
-  presetone_layout->addWidget(presetoneload_btn);
-  QObject::connect(presetoneload_btn, &QPushButton::clicked, [=]() {
-    if (ConfirmationDialog::confirm("프리셋1을 불러올까요?", this)) {
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/load_preset1.sh");
-    }
-  });
+  addItem(new CGitGroup());
 
-  QPushButton *presetonesave_btn = new QPushButton("프리셋1 저장하기");
-  presetonesave_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
-  presetone_layout->addWidget(presetonesave_btn);
-  QObject::connect(presetonesave_btn, &QPushButton::clicked, [=]() {
-    if (ConfirmationDialog::confirm("프리셋1을 저장할까요?", this)) {
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/save_preset1.sh");
-    }
-  });
 
-  // preset2 buttons
-  QHBoxLayout *presettwo_layout = new QHBoxLayout();
-  presettwo_layout->setSpacing(50);
 
-  QPushButton *presettwoload_btn = new QPushButton("프리셋2 불러오기");
-  presettwoload_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
-  presettwo_layout->addWidget(presettwoload_btn);
-  QObject::connect(presettwoload_btn, &QPushButton::clicked, [=]() {
-    if (ConfirmationDialog::confirm("프리셋2을 불러올까요?", this)) {
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/load_preset2.sh");
-    }
-  });
 
-  QPushButton *presettwosave_btn = new QPushButton("프리셋2 저장하기");
-  presettwosave_btn->setStyleSheet("height: 120px;border-radius: 15px;background-color: #393939;");
-  presettwo_layout->addWidget(presettwosave_btn);
-  QObject::connect(presettwosave_btn, &QPushButton::clicked, [=]() {
-    if (ConfirmationDialog::confirm("프리셋2을 저장할까요?", this)) {
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/save_preset2.sh");
-    }
-  });
+  addItem(new CUtilWidget(this));
 
-  auto paraminit_btn = new ButtonControl("파라미터 초기화", "초기화");
-  QObject::connect(paraminit_btn, &ButtonControl::clicked, [=]() {
-    if (ConfirmationDialog::confirm("파라미터를 초기화 합니다. 이온 메뉴의 각종 변경값들이 최초 설정된 값으로 바뀝니다. 진행하시겠습니까?", this)){
-      QProcess::execute("/data/openpilot/selfdrive/assets/addon/script/init_param.sh");
-    }
-  });
-
-  addItem(presetone_layout);
-  addItem(presettwo_layout);
-
-  addItem(paraminit_btn);
-
-  const char* git_reset = "/data/openpilot/selfdrive/assets/addon/script/git_reset.sh ''";
-  auto gitresetbtn = new ButtonControl("Git Reset", "실행");
-  QObject::connect(gitresetbtn, &ButtonControl::clicked, [=]() {
-    if (ConfirmationDialog::confirm("로컬변경사항을 강제 초기화 후 리모트Git의 최신 커밋내역을 적용합니다. 진행하시겠습니까?", this)){
-      std::system(git_reset);
-    }
-  });
-  addItem(gitresetbtn);
-
-  const char* gitpull_cancel = "/data/openpilot/selfdrive/assets/addon/script/gitpull_cancel.sh ''";
-  auto gitpullcanceltbtn = new ButtonControl("Git Pull 취소", "실행");
-  QObject::connect(gitpullcanceltbtn, &ButtonControl::clicked, [=]() {
-    std::system(gitpull_cancel);
-    GitPullCancel::confirm(this);
-  });
-  addItem(gitpullcanceltbtn);
-
-  const char* panda_flashing = "/data/openpilot/selfdrive/assets/addon/script/panda_flashing.sh ''";
-  auto pandaflashingtbtn = new ButtonControl("판다 플래싱", "실행");
-  QObject::connect(pandaflashingtbtn, &ButtonControl::clicked, [=]() {
-    if (ConfirmationDialog::confirm("Panda's green LED blinks quickly during panda flashing. Never turn off or disconnect the device arbitrarily. Do you want to proceed?", this)) {
-      std::system(panda_flashing);
-    }
-  });
-
-  addItem(pandaflashingtbtn);
-  addItem(new SwitchOpenpilot()); // opkr
-  addItem(new BranchSelectCombo()); // opkr
-
-  const char* open_settings = "am start -a android.intent.action.MAIN -n com.android.settings/.Settings";
-  auto open_settings_btn = new ButtonControl("안드로이드 설정", "실행");
-  QObject::connect(open_settings_btn, &ButtonControl::clicked, [=]() {
-    emit closeSettings();
-    std::system(open_settings);
-  });
-  addItem(open_settings_btn);
-  const char* softkey = "am start com.gmd.hidesoftkeys/com.gmd.hidesoftkeys.MainActivity";
-  auto softkey_btn = new ButtonControl("소프트키 실행/설정", "실행");
-  QObject::connect(softkey_btn, &ButtonControl::clicked, [=]() {
-    emit closeSettings();
-    std::system(softkey);
-  });
-  addItem(softkey_btn);
-  auto mixplorer_btn = new ButtonControl("Mixplorer 실행", "실행");
-  QObject::connect(mixplorer_btn, &ButtonControl::clicked, [=]() {
-	  emit closeSettings();
-    std::system("/data/openpilot/selfdrive/assets/addon/script/run_mixplorer.sh");
-  });
-  addItem(mixplorer_btn);
   addItem(uninstallBtn);
   fs_watch = new QFileSystemWatcher(this);
   QObject::connect(fs_watch, &QFileSystemWatcher::fileChanged, [=](const QString path) {
@@ -697,20 +601,8 @@ DeveloperPanel::DeveloperPanel(QWidget *parent) : QFrame(parent) {
   layout->addWidget(horizontal_line());
   layout->addWidget(new CarSelectCombo());
 
-  layout->addWidget(horizontal_line());
-  layout->addWidget(new LabelControl("〓〓〓〓〓〓〓【 Panda Values 】〓〓〓〓〓〓〓", ""));
-  layout->addWidget(new MaxSteer());
-  layout->addWidget(new MaxRTDelta());
-  layout->addWidget(new MaxRateUp());
-  layout->addWidget(new MaxRateDown());
-  const char* p_edit_go = "/data/openpilot/selfdrive/assets/addon/script/p_edit.sh ''";
-  auto peditbtn = new ButtonControl("판다값 변경 적용", "실행");
-  QObject::connect(peditbtn, &ButtonControl::clicked, [=]() {
-    if (ConfirmationDialog::confirm("변경된 판다값을 적용합니다. 진행하시겠습니까? 자동 재부팅됩니다.", this)){
-      std::system(p_edit_go);
-    }
-  });
-  layout->addWidget(peditbtn);
+  layout->addWidget(new CPandaGroup());
+
 }
 
 TuningPanel::TuningPanel(QWidget *parent) : QFrame(parent) {
@@ -719,95 +611,44 @@ TuningPanel::TuningPanel(QWidget *parent) : QFrame(parent) {
   layout->setContentsMargins(50, 0, 50, 0);
   layout->setSpacing(30);
 
-  // OPKR
+    // OPKR
   layout->addWidget(new LabelControl("〓〓〓〓〓〓〓〓【 TUNING 】〓〓〓〓〓〓〓〓", ""));
   layout->addWidget(new CameraOffset());
   layout->addWidget(new PathOffset());
+  layout->addWidget(horizontal_line());
+
+  layout->addWidget(new SteerActuatorDelay());
+  layout->addWidget(new SteerRateCost());
+  layout->addWidget(new TireStiffnessFactor());
+  layout->addWidget(new SteerThreshold());
+  layout->addWidget(new SteerLimitTimer());
+
   layout->addWidget(new LiveSteerRatioToggle());
   layout->addWidget(new LiveSRPercent());
   layout->addWidget(new SRBaseControl());
   layout->addWidget(new SRMaxControl());
-  layout->addWidget(new SteerActuatorDelay());
-  layout->addWidget(new SteerRateCost());
-  layout->addWidget(new SteerLimitTimer());
-  layout->addWidget(new TireStiffnessFactor());
+
+  layout->addWidget(horizontal_line());
   layout->addWidget(new VariableSteerMaxToggle());
   layout->addWidget(new SteerMax());
   layout->addWidget(new VariableSteerDeltaToggle());
   layout->addWidget(new SteerDeltaUp());
   layout->addWidget(new SteerDeltaDown());
+
+  layout->addWidget(horizontal_line());
   layout->addWidget(new ToAvoidLKASFaultBeyondToggle());
-  layout->addWidget(new SteerThreshold());
   layout->addWidget(new DesiredCurvatureLimit());
 
   layout->addWidget(horizontal_line());
 
-  layout->addWidget(new LabelControl("〓〓〓〓〓〓〓〓【 CONTROL 】〓〓〓〓〓〓〓〓", ""));
-  layout->addWidget(new LateralControl());
+  //layout->addWidget(new LabelControl("〓〓〓〓〓〓〓〓【 CONTROL 】〓〓〓〓〓〓〓〓", ""));
+ // layout->addWidget(new LateralControl());
   layout->addWidget(new LiveTunePanelToggle());
-  QString lat_control = QString::fromStdString(Params().get("LateralControlMethod", false));
-  if (lat_control == "0") {
-    layout->addWidget(new PidKp());
-    layout->addWidget(new PidKi());
-    layout->addWidget(new PidKd());
-    layout->addWidget(new PidKf());
-  } else if (lat_control == "1") {
-    layout->addWidget(new InnerLoopGain());
-    layout->addWidget(new OuterLoopGain());
-    layout->addWidget(new TimeConstant());
-    layout->addWidget(new ActuatorEffectiveness());
-  } else if (lat_control == "2") {
-    layout->addWidget(new Scale());
-    layout->addWidget(new LqrKi());
-    layout->addWidget(new DcGain());
-  } else if (lat_control == "3") {
-    layout->addWidget(new TorqueMaxLatAccel());
-    layout->addWidget(new TorqueKp());
-    layout->addWidget(new TorqueKf());
-    layout->addWidget(new TorqueKi());
-    layout->addWidget(new TorqueFriction());
-    layout->addWidget(new TorqueUseAngle());
-    layout->addWidget(new TorqueAngDeadZone());
-  } else if (lat_control == "4") {
-    layout->addWidget(new MultipleLatSelect());
-    layout->addWidget(new MultipleLateralSpeed());
-    layout->addWidget(new MultipleLateralAngle());
-    layout->addWidget(new TorqueMaxLatAccel());
-    layout->addWidget(new TorqueKp());
-    layout->addWidget(new TorqueKf());
-    layout->addWidget(new TorqueKi());
-    layout->addWidget(new TorqueFriction());
-    layout->addWidget(new TorqueUseAngle());
-    layout->addWidget(new TorqueAngDeadZone());
-    layout->addWidget(new Scale());
-    layout->addWidget(new LqrKi());
-    layout->addWidget(new DcGain());
-    layout->addWidget(new InnerLoopGain());
-    layout->addWidget(new OuterLoopGain());
-    layout->addWidget(new TimeConstant());
-    layout->addWidget(new ActuatorEffectiveness());
-    layout->addWidget(new PidKp());
-    layout->addWidget(new PidKi());
-    layout->addWidget(new PidKd());
-    layout->addWidget(new PidKf());
-  }
 
+  layout->addWidget(new CLateralControlGroup());
   layout->addWidget(horizontal_line());
+  layout->addWidget(new CLongControlGroup());
 
-  layout->addWidget(new LabelControl("〓〓〓〓〓〓〓【 LONGCONTROL 】〓〓〓〓〓〓〓", ""));
-  layout->addWidget(new CustomTRToggle());
-  layout->addWidget(new CruiseGapTR());
-  layout->addWidget(new DynamicTRGap());
-  layout->addWidget(new DynamicTRUD());
-  layout->addWidget(new DynamicTRBySpeed());
-  layout->addWidget(new RadarLongHelperOption());
-  layout->addWidget(new StoppingDistAdjToggle());
-  layout->addWidget(new StoppingDist());
-  layout->addWidget(new E2ELongToggle());
-  layout->addWidget(new StopAtStopSignToggle());
-  layout->addWidget(new StockDecelonCamToggle());
-  //layout->addWidget(new RadarDisableToggle());
-  //layout->addWidget(new UseRadarTrackToggle());
 }
 
 void SettingsWindow::showEvent(QShowEvent *event) {
