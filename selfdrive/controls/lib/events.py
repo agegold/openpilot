@@ -727,6 +727,14 @@ EVENTS: Dict[int, Dict[str, Union[Alert, AlertCallbackType]]] = {
       Priority.LOW, VisualAlert.none, AudibleAlert.none, .5),
   },
 
+  EventName.cutinDetection: {
+    ET.WARNING: Alert(
+      "Slowing Down by Cutting-In",
+      "",
+      AlertStatus.normal, AlertSize.small,
+      Priority.LOW, VisualAlert.none, AudibleAlert.none, .5),
+  },
+
   EventName.outOfSpace: {
     ET.PERMANENT: NormalPermanentAlert("저장공간 부족"),
     ET.NO_ENTRY: NoEntryAlert("저장공간 부족"),

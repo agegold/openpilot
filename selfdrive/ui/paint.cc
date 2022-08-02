@@ -147,7 +147,7 @@ static void ui_draw_stop_line(UIState *s, const cereal::ModelDataV2::StopLineDat
 }
 
 static void ui_draw_stop_sign(UIState *s) {
-  float center_x = 1400.0f;
+  float center_x = 1450.0f;
   float center_y = 105.0f;
   float radius_i = 5.0f;
   float radius_o = 75.0f;
@@ -353,9 +353,8 @@ static void ui_draw_debug(UIState *s) {
         if (scene.liveNaviData.opkrspeedsign) ui_print(s, ui_viz_rx, ui_viz_ry+600, "SS:%d", scene.liveNaviData.opkrspeedsign);
         if (scene.liveNaviData.opkrspeedlimit) ui_print(s, ui_viz_rx, ui_viz_ry+640, "SL:%d", scene.liveNaviData.opkrspeedlimit);
         if (scene.liveNaviData.opkrspeedlimitdist) ui_print(s, ui_viz_rx, ui_viz_ry+680, "DS:%.0f", scene.liveNaviData.opkrspeedlimitdist);
-        if (scene.liveNaviData.opkrspeedlimitremaintime) ui_print(s, ui_viz_rx, ui_viz_ry+720, "RT:%.0f", scene.liveNaviData.opkrspeedlimitremaintime);
-        if (scene.liveNaviData.opkrturninfo) ui_print(s, ui_viz_rx, ui_viz_ry+760, "TI:%d", scene.liveNaviData.opkrturninfo);
-        if (scene.liveNaviData.opkrdisttoturn) ui_print(s, ui_viz_rx, ui_viz_ry+800, "DT:%.0f", scene.liveNaviData.opkrdisttoturn);
+        if (scene.liveNaviData.opkrturninfo) ui_print(s, ui_viz_rx, ui_viz_ry+720, "TI:%d", scene.liveNaviData.opkrturninfo);
+        if (scene.liveNaviData.opkrdisttoturn) ui_print(s, ui_viz_rx, ui_viz_ry+760, "DT:%.0f", scene.liveNaviData.opkrdisttoturn);
       } else if (!scene.map_is_running && (*s->sm)["carState"].getCarState().getSafetySign() > 19) {
         ui_print(s, ui_viz_rx, ui_viz_ry+600, "SL:%.0f", (*s->sm)["carState"].getCarState().getSafetySign());
         ui_print(s, ui_viz_rx, ui_viz_ry+640, "DS:%.0f", (*s->sm)["carState"].getCarState().getSafetyDist());
