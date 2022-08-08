@@ -945,10 +945,20 @@ EVENTS: Dict[int, Dict[str, Union[Alert, AlertCallbackType]]] = {
     ET.PERMANENT: Alert(
       "후진 기어",
       "",
-      AlertStatus.normal, AlertSize.full,
+      AlertStatus.userPrompt, AlertSize.full,
       Priority.LOWEST, VisualAlert.none, AudibleAlert.none, .2, creation_delay=0.5),
-    ET.IMMEDIATE_DISABLE: ImmediateDisableAlert("후진 기어"),
+    # ET.IMMEDIATE_DISABLE: ImmediateDisableAlert("후진 기어"),
     ET.NO_ENTRY: NoEntryAlert("후진 기어"),
+  },
+
+  EventName.gearNotD: {
+    ET.WARNING: Alert(
+      "기어가 드라이브모드가 아닙니다",
+      "",
+      AlertStatus.userPrompt, AlertSize.full,
+      Priority.LOWEST, VisualAlert.none, AudibleAlert.none, .2, creation_delay=0.5),
+    # ET.IMMEDIATE_DISABLE: ImmediateDisableAlert("후진 기어"),
+    ET.NO_ENTRY: NoEntryAlert("기어가 드라이브모드가 아닙니다"),
   },
 
   # On cars that use stock ACC the car can decide to cancel ACC for various reasons.
