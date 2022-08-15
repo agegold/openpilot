@@ -202,6 +202,9 @@ class CarInterface(CarInterfaceBase):
     elif candidate == CAR.NEXO_FE:
       ret.mass = 1885. + STD_CARGO_KG
       ret.wheelbase = 2.79
+    elif candidate == CAR.MAXCRUZE:
+      ret.mass = 1885. + STD_CARGO_KG
+      ret.wheelbase = 2.90      
     # kia
     elif candidate == CAR.KIA_FORTE:
       ret.mass = 3558. * CV.LB_TO_KG
@@ -233,12 +236,18 @@ class CarInterface(CarInterfaceBase):
     elif candidate == CAR.NIRO_HEV_DE:
       ret.mass = 1425. + STD_CARGO_KG
       ret.wheelbase = 2.7
+    elif candidate == CAR.NIRO_HEV_DE_2021:
+      ret.mass = 1425. + STD_CARGO_KG
+      ret.wheelbase = 2.7
     elif candidate == CAR.NIRO_EV_DE:
       ret.mass = 1755. + STD_CARGO_KG
       ret.wheelbase = 2.7
     elif candidate == CAR.K7_YG:
       ret.mass = 1565. + STD_CARGO_KG
       ret.wheelbase = 2.855
+    elif candidate == CAR.K7_YG_2020:
+      ret.mass = 1565. + STD_CARGO_KG
+      ret.wheelbase = 2.855      
     elif candidate == CAR.K7_HEV_YG:
       ret.mass = 1680. + STD_CARGO_KG
       ret.wheelbase = 2.855
